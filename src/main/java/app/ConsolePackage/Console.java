@@ -1,38 +1,45 @@
 package app.ConsolePackage;
 
 import app.CommandProcessingPackage.CommandExecutor;
+import app.FileSystemServicePackage.FileSystemServiceImpl;
 
-import java.io.File;
 import java.util.Scanner;
 
 public class Console {
-    String input;
-
-    Scanner scanner = new Scanner(System.in);
-    CommandExecutor executor = new CommandExecutor();
+    private final Scanner scan = new Scanner(System.in);
+    private final FileSystemServiceImpl fileSystemService = new FileSystemServiceImpl();
+    private final CommandExecutor executor = new CommandExecutor(fileSystemService);
 
     public Console() {
-        File startDir = new File("home/mike");
-        if (!startDir.exists()) {
-            startDir.mkdirs();
+        if (!fileSystemService.getCurrentDirectory().exists()) {
+            fileSystemService.getCurrentDirectory().mkdirs();
         }
     }
 
     public void start() {
+        String input;
         System.out.println("Введите 'help' для списка команд, 'exit' для выхода.");
-        System.out.print(">>$ ");
-        while (true) {
-            input = scanner.nextLine().trim();
+
+        prompt();
+        while (scan.hasNextLine()) {
+
+            input = scan.nextLine().trim();
+
             if (input.isEmpty()) {
-                System.out.print(">>$ ");
+                prompt();
                 continue;
             }
-            if (input.equalsIgnoreCase("exit")){
+            if (input.equalsIgnoreCase("exit")) {
                 break;
             }
             executor.execute(input);
-            System.out.print(">>$ ");
+            prompt();
         }
+        scan.close();
+    }
+
+    private void prompt() {
+        System.out.print(">>$ ");
     }
 
 }
