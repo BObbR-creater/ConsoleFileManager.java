@@ -3,6 +3,7 @@ package app.CommandProcessingPackage;
 import app.FileSystemServicePackage.FileSystemService;
 
 import java.util.Arrays;
+import java.util.List;
 
 public record CommandExecutor(FileSystemService fileSystem) {
 
@@ -10,62 +11,81 @@ public record CommandExecutor(FileSystemService fileSystem) {
         String[] tokens = resultingString.trim().split("\\s+");
         String command = tokens[0];
         String[] argumentArr = Arrays.copyOfRange(tokens, 1, tokens.length);
-        switch (command) {
-            case "ls":
-                fileSystem.listFiles();
-                break;
-            case "pwd":
-                fileSystem.currentFolder();
-                break;
-            case "cd":
-                if (sort(argumentArr, 1, "cd 'dir' (or dir/dir2)")) {
-                    fileSystem.changeFolder(argumentArr[0]);
-                }
-                break;
-            case "cat":
-                if (sort(argumentArr, 1, "cat 'file.txt'")) {
-                    fileSystem.readFile(argumentArr[0]);
-                }
-                break;
-            case "touch":
-                if (argumentArr.length >= 2) {
-                    fileSystem.createFile(argumentArr[argumentArr.length - 1]);
-                }
-                if (sort(argumentArr, 1, "touch 'file'")) {
-                    fileSystem.createFile(argumentArr[0]);
-                }
-                break;
-            case "mkdir":
-                if (sort(argumentArr, 1, "mkdir 'dir'")) {
-                    fileSystem.createFolder(argumentArr[0]);
-                }
-                break;
-            case "mkdirs":
-                if (sort(argumentArr, 1, "mkdirs 'dir/dir2...'")) {
-                    fileSystem.createFolders(argumentArr[0]);
-                }
-                break;
-            case "cp":
-                if (sort(argumentArr, 2, "cp <from> <to>")) {
-                    fileSystem.copy(argumentArr[0], argumentArr[1]);
-                }
-                break;
-            case "mv":
-                if (sort(argumentArr, 2, "mv <from> <to>")) {
-                    fileSystem.move(argumentArr[0], argumentArr[1]);
-                }
-                break;
-            case "rm":
-                if (sort(argumentArr, 1, "rm 'file' (or dir)")) {
-                    fileSystem.deleteFile(argumentArr[0]);
-                }
-                break;
-            case "help":
-                fileSystem.help();
-                break;
-            default:
-                System.out.println("Неверный синтаксис, попробуйте команду 'help' ");
-                break;
+        try {
+            switch (command) {
+                case "ls":
+                    List<String> files = fileSystem.listFiles();
+                    if (files.isEmpty()) {
+                        System.out.println("Папка пуста");
+                    } else {
+                        for (String file : files) {
+                            System.out.println(file);
+                        }
+                    }
+                    break;
+                case "pwd":
+                    System.out.println(fileSystem.currentFolder());
+                    break;
+                case "cd":
+                    if (sort(argumentArr, 1, "cd 'dir' (or dir/dir2)")) {
+                        fileSystem.change(argumentArr[0]);
+                    }
+                    break;
+                case "cat":
+                    if (sort(argumentArr, 1, "cat 'file.txt'")) {
+                        String textInFile = fileSystem.read(argumentArr[0]);
+                        System.out.println(textInFile);
+                    }
+                    break;
+                case "touch":
+                    if (sort(argumentArr, 1, "touch 'file'")) {
+                        if (argumentArr.length >= 2) {
+                            fileSystem.create(argumentArr[argumentArr.length - 1]);
+                        } else {
+                            fileSystem.create(argumentArr[0]);
+                        }
+                        System.out.println("Файл успешно создан");
+                    }
+                    break;
+                case "mkdir":
+                    if (sort(argumentArr, 1, "mkdir 'dir'")) {
+                        fileSystem.createD(argumentArr[0]);
+                        System.out.println("Директория успешно создана");
+                    }
+                    break;
+                case "mkdirs":
+                    if (sort(argumentArr, 1, "mkdirs 'dir/dir2...'")) {
+                        fileSystem.createDs(argumentArr[0]);
+                        System.out.println("Директория успешно создана");
+                    }
+                    break;
+                case "cp":
+                    if (sort(argumentArr, 2, "cp <from> <to>")) {
+                        fileSystem.copy(argumentArr[0], argumentArr[1]);
+                        System.out.println("Успешное копирование");
+                    }
+                    break;
+                case "mv":
+                    if (sort(argumentArr, 2, "mv <from> <to>")) {
+                        fileSystem.move(argumentArr[0], argumentArr[1]);
+                        System.out.println("Успешное перемещение");
+                    }
+                    break;
+                case "rm":
+                    if (sort(argumentArr, 1, "rm 'file' (or dir)")) {
+                        fileSystem.delete(argumentArr[0]);
+                        System.out.println("Успешное удаление");
+                    }
+                    break;
+                case "help":
+                    printHelp();
+                    break;
+                default:
+                    System.out.println("Неверный синтаксис, попробуйте команду 'help' ");
+                    break;
+            }
+        } catch (RuntimeException e) {
+            System.out.println("Ошибка: " + e.getMessage());
         }
 
     }
@@ -77,7 +97,22 @@ public record CommandExecutor(FileSystemService fileSystem) {
             System.out.println(msg);
             return false;
         }
+    }
 
+    private void printHelp() {
+        System.out.println("Доступные команды:\n" +
+                "  ls                     — показать содержимое текущей папки\n" +
+                "  pwd                    — вывести путь текущей папки\n" +
+                "  cd <папка>             — перейти в папку (cd .. — на уровень выше)\n" +
+                "  cat <файл.txt>         — прочитать текстовый файл\n" +
+                "  touch <файл>           — создать новый файл\n" +
+                "  mkdir <папка>          — создать папку\n" +
+                "  mkdirs <путь>          — создать папку со всеми вложенными\n" +
+                "  cp <откуда> <куда>     — скопировать файл (до 100 МБ)\n" +
+                "  mv <откуда> <куда>     — переместить/переименовать файл (до 100 МБ)\n" +
+                "  rm <файл>              — удалить файл или папку\n" +
+                "  exit                   — выйти из программы\n" +
+                "  help                   — показать эту справку");
     }
 
 }

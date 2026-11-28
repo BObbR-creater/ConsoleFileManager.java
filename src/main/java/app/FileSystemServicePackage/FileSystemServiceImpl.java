@@ -1,8 +1,11 @@
 package app.FileSystemServicePackage;
 
 import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FileSystemServiceImpl implements FileSystemService {
+    private File currentDirectory = new File("home/user");
 
     public File getCurrentDirectory() {
         return currentDirectory;
@@ -12,191 +15,174 @@ public class FileSystemServiceImpl implements FileSystemService {
         this.currentDirectory = currentDirectory;
     }
 
-    File currentDirectory = new File("home/mike");
-
     @Override
-    public void listFiles() {
+    public List<String> listFiles() {
         File[] fileArr = currentDirectory.listFiles();
-        if (fileArr == null) {
-            System.out.println("Папка пуста");
-            return;
+        if (fileArr == null || fileArr.length == 0) {
+            throw new RuntimeException("Папка пуста");
         }
-        if (fileArr.length == 0) {
-            System.out.println("Папка пуста");
-            return;
-        }
+
+        List<String> fileNames = new ArrayList<>();
         for (File item : fileArr) {
-            System.out.println(item.getName());
+            fileNames.add(item.getName());
         }
+
+        return fileNames;
     }
 
     @Override
-    public String currentFolder() {
-        System.out.println(currentDirectory.getAbsolutePath());
-        return currentDirectory.getAbsolutePath();
+    public File currentFolder() {
+        return currentDirectory;
     }
 
     @Override
-    public File changeFolder(String arg) {
+    public File change(String arg) {
 
-        if (currentDirectory.getParentFile() != null) {
-
-            if (arg.equalsIgnoreCase("..")) {
+        if (arg.equalsIgnoreCase("..")) {
+            if (currentDirectory.getParentFile() != null) {
                 currentDirectory = new File(currentDirectory.getParent());
                 return currentDirectory;
+            } else {
+                throw new RuntimeException("Родительской директории не обнаружено");
             }
-        } else {
-            System.out.println("Родительской директории не обнаружено");
         }
+
         File fileExistsDir = new File(arg);
 
         if (fileExistsDir.isAbsolute()) {
             if (fileExistsDir.exists() && fileExistsDir.isDirectory()) {
                 currentDirectory = new File(arg);
             } else if (!fileExistsDir.exists()) {
-                System.out.println("Папки не существует");
+                throw new RuntimeException("Папки не существует");
             } else if (!fileExistsDir.isDirectory()) {
-                System.out.println("Это файл");
+                throw new RuntimeException("это файл, а не папка");
             }
         } else {
             File currentFileDir = new File(currentDirectory, arg);
             if (currentFileDir.exists() && currentFileDir.isDirectory()) {
-                currentDirectory = new File(currentDirectory, arg);
+                currentDirectory = currentFileDir;
             } else if (!currentFileDir.exists()) {
-                System.out.println("Папки не существует");
+                throw new RuntimeException("Папки не существует");
             } else {
-                System.out.println("Это файл!");
+                throw new RuntimeException("Это файл, а не папка");
             }
         }
-
-
         return currentDirectory;
-
     }
 
-    @Override
-    public void readFile(String arg) {
 
+    @Override
+    public String read(String arg) {
         File file = new File(arg);
-        String f = file.getAbsolutePath();
-        if (f.endsWith(".txt") || f.endsWith(".TXT")) {
-            if (file.isAbsolute()) {
-                doRead(file);
-            } else {
-                File newFile = new File(currentDirectory, arg);
-                doRead(newFile);
-            }
-        } else {
-            System.out.println("Это не файл '*.txt' ");
+        if (!file.isAbsolute()) {
+            file = new File(currentDirectory, arg);
         }
 
-    }
-
-    @Override
-    public void createFile(String arg) {
-        if (arg == null || arg.trim().isEmpty()) {
-            System.out.println("Недопустимое имя директории");
-            return;
+        if (!file.exists() || !file.isFile()) {
+            throw new RuntimeException("Файла не существует или это папка");
         }
-        File newFile = new File(arg);
-        try {
-            if (newFile.isAbsolute()) {
-                if (newFile.createNewFile()) {
-                    System.out.println("Создан новый файл");
-                } else {
-                    System.out.println("Не удалось создать новый файл");
-                }
-            } else {
-                newFile = new File(currentDirectory, arg);
-                if (newFile.createNewFile()) {
-                    System.out.println("Файл создан");
-                } else {
-                    System.out.println("Не удалось создать файл");
-                }
+
+        String f = file.getName();
+        if (!f.endsWith(".txt") && !f.endsWith(".TXT")) {
+            throw new RuntimeException("Это не текстовый файл '*.txt'");
+        }
+
+        StringBuilder content = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                content.append(line).append("\n");
             }
         } catch (IOException e) {
             throw new RuntimeException("Ошибка доступа к файлу");
         }
+        return content.toString();
+    }
+
+    @Override
+    public void create(String arg) {
+        if (arg == null || arg.trim().isEmpty()) {
+            throw new RuntimeException("Недопустимое имя директории");
+        }
+        File newFile = new File(arg);
+
+        if (!newFile.isAbsolute()) {
+            newFile = new File(currentDirectory, arg);
+        }
+
+        try {
+            if (!newFile.createNewFile()) {
+                throw new RuntimeException("Не удалось создать новый файл\n" +
+                        "возможно файл уже существует");
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Ошибка доступа при создании файла" + " " + e);
+
+        }
 
     }
 
     @Override
-    public void createFolders(String arg) {
+    public void createDs(String arg) {
         if (arg == null || arg.trim().isEmpty()) {
-            System.out.println("Недопустимое имя директории");
-            return;
+            throw new RuntimeException("Недопустимое имя директории");
         }
 
         File newFile = new File(arg);
-        if (newFile.isAbsolute()) {
-            if (newFile.mkdirs()) {
-                System.out.println("Директория создана");
-            } else {
-                System.out.println("Не удалось создать новую директорию");
-            }
-        } else {
+        if (!newFile.isAbsolute()) {
             newFile = new File(currentDirectory, arg);
-            if (newFile.mkdirs()) {
-                System.out.println("Директория создана");
-            } else {
-                System.out.println("Не удалось создать новую директорию");
-            }
+        }
+
+        if (!newFile.mkdirs()) {
+            throw new RuntimeException("Не удалось создать новые директории\n" +
+                    "возможно они уже существует");
         }
 
     }
 
 
     @Override
-    public void createFolder(String arg) {
-
+    public void createD(String arg) {
         if (arg == null || arg.trim().isEmpty()) {
-            System.out.println("Недопустимое имя директории");
-            return;
+            throw new RuntimeException("Недопустимое имя директории");
         }
 
         File newFile = new File(arg);
-        if (newFile.isAbsolute()) {
-            if (newFile.mkdir()) {
-                System.out.println("Директория создана");
-            } else {
-                System.out.println("Не удалось создать новую директорию");
-            }
-        } else {
+        if (!newFile.isAbsolute()) {
             newFile = new File(currentDirectory, arg);
-            if (newFile.mkdir()) {
-                System.out.println("Директория создана");
-            } else {
-                System.out.println("Не удалось создать новую директорию");
-            }
         }
 
+        if (!newFile.mkdir()) {
+            throw new RuntimeException("Не удалось создать новую директорию\n" +
+                    "возможно она уже существует");
+        }
     }
 
     @Override
-    public void copy(String fromWhere, String toWhere) {
-        File fromFile = new File(fromWhere);
-        File toFile = new File(toWhere);
-        File newFromFile;
-        File newToFile;
-
-
-        if (fromFile.isAbsolute()) {
-            newFromFile = new File(fromFile.toURI());
-        } else {
-            newFromFile = new File(currentDirectory, String.valueOf(fromFile));
+    public void copy(String from, String to) {
+        if (from == null || from.trim().isEmpty() || to == null || to.trim().isEmpty()) {
+            throw new RuntimeException("Не указано имя файла или папки");
         }
 
-        if (toFile.isAbsolute()) {
-            newToFile = new File(toFile.toURI());
-        } else {
-            newToFile = new File(currentDirectory, String.valueOf(toFile));
+        File fromFile = new File(from);
+        File toFile = new File(to);
+
+        if (!fromFile.isAbsolute()) {
+            fromFile = new File(currentDirectory, String.valueOf(fromFile));
         }
 
-        сopyFile(newFromFile, newToFile);
+        if (!toFile.isAbsolute()) {
+            toFile = new File(currentDirectory, String.valueOf(toFile));
+        }
+
+        doCopy(fromFile, toFile);
     }
 
     @Override
     public void move(String from, String to) {
+        if (from == null || from.trim().isEmpty() || to == null || to.trim().isEmpty()) {
+            throw new RuntimeException("Не указано имя файла или папки");
+        }
 
         File fromFile = new File(from);
         File toFile = new File(to);
@@ -208,179 +194,101 @@ public class FileSystemServiceImpl implements FileSystemService {
         if (!toFile.isAbsolute()) {
             toFile = new File(currentDirectory, to);
         }
-
-        moveFile(fromFile, toFile);
-
+        doMove(fromFile, toFile);
     }
 
     @Override
-    public void deleteFile(String arg) {
-
+    public void delete(String arg) {
         if (arg == null || arg.trim().isEmpty()) {
-            System.out.println("Не указано имя файла или папки");
-            return;
+            throw new RuntimeException("Не указано имя файла или папки");
         }
 
         File newFile = new File(arg);
-        if (newFile.isAbsolute()) {
-            deleteFile(newFile);
-        } else {
+        if (!newFile.isAbsolute()) {
             newFile = new File(currentDirectory, arg);
-            deleteFile(newFile);
         }
-
-
+        doDel(newFile);
     }
 
-    public void moveFile(File from, File to) {
-        if (from.exists()) {
-            if (from.length() < 100000000L) {
-                if (from.isFile()) {
-                    if (to.exists()) {
-                        if (to.isFile()) {
-                            if (from.renameTo(to)) {
-                                System.out.println("Успешное перемещение");
-                            } else {
-                                System.out.println("Не получилось перенести ");
-                            }
-                        } else {
-                            File fileDestination = new File(to, from.getName());
-
-                            if (from.renameTo(fileDestination)) {
-                                System.out.println("Успешное перемещение");
-                            } else {
-                                System.out.println("Не получилось перенести ");
-                            }
-                        }
-                    } else {
-
-                        if (from.renameTo(to)) {
-                            System.out.println("Успешное перемещение");
-                        } else {
-                            System.out.println("Не получилось перенести ");
-                        }
-                    }
-
-                } else {
-                    System.out.println("Пока умею перемещать только файлы");
-                }
-            } else {
-                System.out.println("Файл не должен весить больше 100 мб");
-            }
-        } else {
-            System.out.println("Файл не найден");
+    private void doMove(File from, File to) {
+        if (!from.exists()) {
+            throw new RuntimeException("Файл не найден");
         }
 
+        if (from.length() > 100000000L) {
+            throw new RuntimeException("Файл не должен весить больше 100 мб");
+        }
+
+        if (!from.isFile()) {
+            throw new RuntimeException("Пока умею перемещать только файлы");
+        }
+
+        File destination = to;
+        if (to.isDirectory()) {
+            destination = new File(to, from.getName());
+        }
+
+        if (!from.renameTo(destination)) {
+            throw new RuntimeException("Не получилось перенести файл");
+        }
     }
 
-    public void сopyFile(File source, File destination) {
-        if (!source.exists()) {
-            System.out.println("Файла " + source + " не существует");
-            return;
-        }
-        if (source.length() >= 100000000L) {
-            System.out.println("Размер файла не должен превышать 100 мб");
-            return;
-        }
-        if (!source.isFile()) {
-            System.out.println("Пока я не умею копировать папки");
-            return;
+    private void doCopy(File from, File to) {
+        if (!from.exists()) {
+            throw new RuntimeException("Файла " + from + " не существует");
         }
 
-        File fileDestination;
-        if (destination.isDirectory()) {
-            fileDestination = new File(destination.getAbsolutePath(), source.getName());
+        if (from.length() >= 100000000L) {
+            throw new RuntimeException("Размер файла не должен превышать 100 мб");
+        }
+
+        if (!from.isFile()) {
+            throw new RuntimeException("Пока я не умею копировать папки");
+        }
+
+        File destination;
+        if (to.isDirectory()) {
+            destination = new File(to.getAbsolutePath(), from.getName());
         } else {
-            fileDestination = new File(destination.getAbsolutePath());
+            destination = new File(to.getAbsolutePath());
         }
 
-        if (fileDestination.getAbsolutePath().equals(source.getAbsolutePath())) {
-            System.out.println("Нельзя скопировать файл сам в себя");
-            return;
+        if (destination.getAbsolutePath().equals(from.getAbsolutePath())) {
+            throw new RuntimeException("Нельзя скопировать файл сам в себя");
         }
 
         try {
-            fileDestination.createNewFile();
-        } catch (IOException e) {
-            throw new RuntimeException("Не удалось создать файл назначения", e);
-        }
+            destination.createNewFile();
 
-        if (!source.canRead()) {
-            System.out.println("Не могу прочитать содержимое для копирования в другой файл");
-            return;
-        }
-
-        try (FileReader reader = new FileReader(source);
-             FileWriter writer = new FileWriter(fileDestination)) {
-            while (reader.ready()) {
-                writer.write(reader.read());
+            if (!from.canRead()) {
+                throw new RuntimeException("Не могу прочитать содержимое для копирования");
             }
-        } catch (IOException e) {
-            throw new RuntimeException("Ошибка доступа к файлу", e);
-        }
-        System.out.println("Скопировано: " + fileDestination.getName());
-    }
-
-    public void deleteFile(File file) {
-        if (file.exists()) {
-            File[] filesArray = file.listFiles();
-            if (filesArray != null) {
-                for (File value : filesArray) {
-                    if (value.isFile()) {
-                        value.delete();
-                    } else if (value.isDirectory()) {
-                        deleteFile(value);
-                    }
+            try (BufferedReader reader = new BufferedReader(new FileReader(from));
+                 FileWriter writer = new FileWriter(destination)) {
+                int c;
+                while (reader.ready()) {
+                    c = reader.read();
+                    writer.write(c);
                 }
             }
-            if (file.delete()) {
-                System.out.println("Успешное удаление!");
-            } else {
-                System.out.println("Не получилось удалить");
-            }
-        } else {
-            System.out.println("Файл не существует");
+        } catch (IOException e) {
+            throw new RuntimeException("Ошибка доступа к файлу при копирование" + " " + e);
         }
     }
 
-    public void doRead(File file) {
-        if (file.exists() && file.isFile()) {
-
-            try {
-                Reader catReader = new FileReader(file);
-                System.out.print("\n");
-
-                while (catReader.ready()) {
-                    char textFile = (char) catReader.read();
-                    System.out.print(textFile);
-                }
-                System.out.println(" ");
-                catReader.close();
-            } catch (IOException e) {
-                throw new RuntimeException("Невозможно прочитать файл");
+    private void doDel(File file) {
+        if (!file.exists()) {
+            throw new RuntimeException("Файл или папка не существует");
+        }
+        File[] filesArray = file.listFiles();
+        if (filesArray != null) {
+            for (File value : filesArray) {
+                doDel(value);
             }
-
-        } else if (!file.exists()) {
-            System.out.println("Файла не существует");
-        } else if (file.isDirectory()) {
-            System.out.println("Это папка");
+        }
+        if (!file.delete()) {
+            throw new RuntimeException("Не получилось удалить");
         }
     }
-
-    public void help() {
-        System.out.println("Доступные команды:\n" +
-                "  ls                     — показать содержимое текущей папки\n" +
-                "  pwd                    — вывести путь текущей папки\n" +
-                "  cd <папка>             — перейти в папку (cd .. — на уровень выше)\n" +
-                "  cat <файл.txt>         — прочитать текстовый файл\n" +
-                "  touch <файл>           — создать новый файл\n" +
-                "  mkdir <папка>          — создать папку\n" +
-                "  mkdirs <путь>          — создать папку со всеми вложенными\n" +
-                "  cp <откуда> <куда>     — скопировать файл (до 100 МБ)\n" +
-                "  mv <откуда> <куда>     — переместить/переименовать файл (до 100 МБ)\n" +
-                "  rm <файл>              — удалить файл или папку\n" +
-                "  exit                   — выйти из программы\n" +
-                "  help                   — показать эту справку");
-    }
-
 }
+

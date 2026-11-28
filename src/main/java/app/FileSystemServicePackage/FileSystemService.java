@@ -1,28 +1,27 @@
 package app.FileSystemServicePackage;
 
 import java.io.File;
+import java.util.List;
 
 public interface FileSystemService {
 
-    void listFiles(); //ls!!!!!!!!!!!!!!
+    List<String> listFiles();
 
-    String currentFolder(); //pwd!!!!!!!!!!!!!!!!!!!!
+    File currentFolder();
 
-    File changeFolder(String arg); //cd!!!!!!!!!!!!!!!!!!!!!
+    File change(String arg);
 
-    void readFile(String arg); //cat!!!!!!!!!!!!!!!!!!!!
+    String read(String arg);
 
-    void createFile(String arg); //touch!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    void create(String arg);
 
-    void createFolder(String arg); //mkdir
+    void createD(String arg);
 
-    void createFolders(String arg);
+    void createDs(String arg);
 
-    void copy(String firstArg, String secondArg); //cp
+    void copy(String firstArg, String secondArg);
 
-    void move(String from, String To); //mv
+    void move(String from, String to);
 
-    void deleteFile(String arg); //rm!!!!!!!!!!!!!!!!!!!!!!!
-
-    void help();
+    void delete(String arg);
 }
