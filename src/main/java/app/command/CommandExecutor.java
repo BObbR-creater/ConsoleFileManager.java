@@ -1,6 +1,6 @@
-package app.CommandProcessingPackage;
+package app.command;
 
-import app.FileSystemServicePackage.FileSystemService;
+import app.filesystem.FileSystemService;
 
 import java.util.Arrays;
 import java.util.List;
@@ -14,7 +14,8 @@ public record CommandExecutor(FileSystemService fileSystem) {
         try {
             switch (command) {
                 case "ls":
-                    List<String> files = fileSystem.listFiles();
+                    List<String> files = null;
+                        files = fileSystem.listFiles();
                     if (files.isEmpty()) {
                         System.out.println("Папка пуста");
                     } else {
@@ -28,7 +29,7 @@ public record CommandExecutor(FileSystemService fileSystem) {
                     break;
                 case "cd":
                     if (sort(argumentArr, 1, "cd 'dir' (or dir/dir2)")) {
-                        fileSystem.change(argumentArr[0]);
+                        fileSystem.changeDir(argumentArr[0]);
                     }
                     break;
                 case "cat":

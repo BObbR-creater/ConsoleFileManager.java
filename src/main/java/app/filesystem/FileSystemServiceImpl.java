@@ -1,23 +1,25 @@
-package app.FileSystemServicePackage;
+package app.filesystem;
 
 import java.io.*;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
 public class FileSystemServiceImpl implements FileSystemService {
-    private File currentDirectory = new File("home/user");
+    private File current_directory = new File("home/user");
 
-    public File getCurrentDirectory() {
-        return currentDirectory;
+    public File getCurrent_directory() {
+        return current_directory;
     }
 
-    public void setCurrentDirectory(File currentDirectory) {
-        this.currentDirectory = currentDirectory;
+    public void setCurrent_directory(File current_directory) {
+        this.current_directory = current_directory;
     }
 
     @Override
     public List<String> listFiles() {
-        File[] fileArr = currentDirectory.listFiles();
+
+        File[] fileArr = current_directory.listFiles();
         if (fileArr == null || fileArr.length == 0) {
             throw new RuntimeException("Папка пуста");
         }
@@ -32,42 +34,30 @@ public class FileSystemServiceImpl implements FileSystemService {
 
     @Override
     public File currentFolder() {
-        return currentDirectory;
+        return new File(current_directory.getAbsolutePath());
     }
 
     @Override
-    public File change(String arg) {
+    public File changeDir(String arg) {
 
-        if (arg.equalsIgnoreCase("..")) {
-            if (currentDirectory.getParentFile() != null) {
-                currentDirectory = new File(currentDirectory.getParent());
-                return currentDirectory;
-            } else {
-                throw new RuntimeException("Родительской директории не обнаружено");
-            }
+        File fileExistsDir;
+        try {
+            fileExistsDir = new File(current_directory, arg).getCanonicalFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
-        File fileExistsDir = new File(arg);
-
-        if (fileExistsDir.isAbsolute()) {
-            if (fileExistsDir.exists() && fileExistsDir.isDirectory()) {
-                currentDirectory = new File(arg);
-            } else if (!fileExistsDir.exists()) {
-                throw new RuntimeException("Папки не существует");
-            } else if (!fileExistsDir.isDirectory()) {
-                throw new RuntimeException("это файл, а не папка");
+        if (fileExistsDir.exists()) {
+            if (fileExistsDir.isDirectory()) {
+                current_directory = new File(fileExistsDir.getPath());
+            } else {
+                throw new RuntimeException(arg + " не является директорией");
             }
         } else {
-            File currentFileDir = new File(currentDirectory, arg);
-            if (currentFileDir.exists() && currentFileDir.isDirectory()) {
-                currentDirectory = currentFileDir;
-            } else if (!currentFileDir.exists()) {
-                throw new RuntimeException("Папки не существует");
-            } else {
-                throw new RuntimeException("Это файл, а не папка");
-            }
+            throw new RuntimeException("Директории не обнаружено");
         }
-        return currentDirectory;
+
+        return current_directory;
     }
 
 
@@ -75,7 +65,7 @@ public class FileSystemServiceImpl implements FileSystemService {
     public String read(String arg) {
         File file = new File(arg);
         if (!file.isAbsolute()) {
-            file = new File(currentDirectory, arg);
+            file = new File(current_directory, arg);
         }
 
         if (!file.exists() || !file.isFile()) {
@@ -107,7 +97,7 @@ public class FileSystemServiceImpl implements FileSystemService {
         File newFile = new File(arg);
 
         if (!newFile.isAbsolute()) {
-            newFile = new File(currentDirectory, arg);
+            newFile = new File(current_directory, arg);
         }
 
         try {
@@ -130,7 +120,7 @@ public class FileSystemServiceImpl implements FileSystemService {
 
         File newFile = new File(arg);
         if (!newFile.isAbsolute()) {
-            newFile = new File(currentDirectory, arg);
+            newFile = new File(current_directory, arg);
         }
 
         if (!newFile.mkdirs()) {
@@ -149,7 +139,7 @@ public class FileSystemServiceImpl implements FileSystemService {
 
         File newFile = new File(arg);
         if (!newFile.isAbsolute()) {
-            newFile = new File(currentDirectory, arg);
+            newFile = new File(current_directory, arg);
         }
 
         if (!newFile.mkdir()) {
@@ -168,11 +158,11 @@ public class FileSystemServiceImpl implements FileSystemService {
         File toFile = new File(to);
 
         if (!fromFile.isAbsolute()) {
-            fromFile = new File(currentDirectory, String.valueOf(fromFile));
+            fromFile = new File(current_directory, String.valueOf(fromFile));
         }
 
         if (!toFile.isAbsolute()) {
-            toFile = new File(currentDirectory, String.valueOf(toFile));
+            toFile = new File(current_directory, String.valueOf(toFile));
         }
 
         doCopy(fromFile, toFile);
@@ -188,11 +178,11 @@ public class FileSystemServiceImpl implements FileSystemService {
         File toFile = new File(to);
 
         if (!fromFile.isAbsolute()) {
-            fromFile = new File(currentDirectory, from);
+            fromFile = new File(current_directory, from);
         }
 
         if (!toFile.isAbsolute()) {
-            toFile = new File(currentDirectory, to);
+            toFile = new File(current_directory, to);
         }
         doMove(fromFile, toFile);
     }
@@ -205,7 +195,7 @@ public class FileSystemServiceImpl implements FileSystemService {
 
         File newFile = new File(arg);
         if (!newFile.isAbsolute()) {
-            newFile = new File(currentDirectory, arg);
+            newFile = new File(current_directory, arg);
         }
         doDel(newFile);
     }
@@ -233,46 +223,61 @@ public class FileSystemServiceImpl implements FileSystemService {
         }
     }
 
-    private void doCopy(File from, File to) {
-        if (!from.exists()) {
-            throw new RuntimeException("Файла " + from + " не существует");
+    private void doCopy(File source, File dest) {
+        if (!source.exists()) {
+            throw new RuntimeException("Файла " + source + " не существует");
         }
 
-        if (from.length() >= 100000000L) {
+        if (source.length() >= 100000000L) {
             throw new RuntimeException("Размер файла не должен превышать 100 мб");
         }
 
-        if (!from.isFile()) {
-            throw new RuntimeException("Пока я не умею копировать папки");
+        if (!source.isFile()) {
+            try {
+                Files.copy(source.toPath(), dest.toPath());
+                System.out.println("Копировать содержимое папки я пока не умею");
+                return;
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         }
 
         File destination;
-        if (to.isDirectory()) {
-            destination = new File(to.getAbsolutePath(), from.getName());
+        if (dest.isDirectory()) {
+            destination = new File(dest.getAbsolutePath(), source.getName());
         } else {
-            destination = new File(to.getAbsolutePath());
+            destination = new File(dest.getAbsolutePath());
         }
 
-        if (destination.getAbsolutePath().equals(from.getAbsolutePath())) {
+        if (destination.getAbsolutePath().equals(source.getAbsolutePath())) {
             throw new RuntimeException("Нельзя скопировать файл сам в себя");
         }
 
         try {
             destination.createNewFile();
-
-            if (!from.canRead()) {
-                throw new RuntimeException("Не могу прочитать содержимое для копирования");
-            }
-            try (BufferedReader reader = new BufferedReader(new FileReader(from));
-                 FileWriter writer = new FileWriter(destination)) {
-                int c;
-                while (reader.ready()) {
-                    c = reader.read();
-                    writer.write(c);
-                }
-            }
         } catch (IOException e) {
-            throw new RuntimeException("Ошибка доступа к файлу при копирование" + " " + e);
+            throw new RuntimeException("Не удалось создать файл\n" +
+                    "для копирования");
+        }
+
+        if (!source.canRead()) {
+            throw new RuntimeException("Не могу прочитать содержимое для копирования");
+        }
+
+        byte[] buffer = new byte[8192];
+
+        try (FileInputStream in = new FileInputStream(source);
+             FileOutputStream out = new FileOutputStream(dest)) {
+
+            int bytesRead;
+            while ((bytesRead = in.read(buffer)) != -1) {
+                out.write(buffer, 0, bytesRead);
+            }
+
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     }
 

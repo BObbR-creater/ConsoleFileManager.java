@@ -1,4 +1,4 @@
-package app.FileSystemServicePackage;
+package app.filesystem;
 
 import java.io.File;
 import java.util.List;
@@ -9,7 +9,7 @@ public interface FileSystemService {
 
     File currentFolder();
 
-    File change(String arg);
+    File changeDir(String arg);
 
     String read(String arg);
 

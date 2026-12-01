@@ -1,7 +1,7 @@
-package app.ConsolePackage;
+package app.console;
 
-import app.CommandProcessingPackage.CommandExecutor;
-import app.FileSystemServicePackage.FileSystemServiceImpl;
+import app.command.CommandExecutor;
+import app.filesystem.FileSystemServiceImpl;
 
 import java.util.Scanner;
 
@@ -11,8 +11,8 @@ public class Console {
     private final CommandExecutor executor = new CommandExecutor(fileSystemService);
 
     public Console() {
-        if (!fileSystemService.getCurrentDirectory().exists()) {
-            fileSystemService.getCurrentDirectory().mkdirs();
+        if (!fileSystemService.getCurrent_directory().exists()) {
+            fileSystemService.getCurrent_directory().mkdirs();
         }
     }
 

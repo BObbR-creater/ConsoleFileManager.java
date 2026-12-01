@@ -1,6 +1,6 @@
 package app;
 
-import app.ConsolePackage.Console;
+import app.console.Console;
 
 public class Main {
 
