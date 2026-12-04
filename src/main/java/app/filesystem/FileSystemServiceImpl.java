@@ -63,9 +63,11 @@ public class FileSystemServiceImpl implements FileSystemService {
 
     @Override
     public String read(String arg) {
-        File file = new File(arg);
-        if (!file.isAbsolute()) {
-            file = new File(current_directory, arg);
+        File file;
+        try {
+            file = new File(arg).getCanonicalFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
         if (!file.exists() || !file.isFile()) {
@@ -94,10 +96,12 @@ public class FileSystemServiceImpl implements FileSystemService {
         if (arg == null || arg.trim().isEmpty()) {
             throw new RuntimeException("Недопустимое имя директории");
         }
-        File newFile = new File(arg);
 
-        if (!newFile.isAbsolute()) {
-            newFile = new File(current_directory, arg);
+        File newFile;
+        try {
+            newFile = new File(arg).getCanonicalFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
         try {
@@ -118,9 +122,11 @@ public class FileSystemServiceImpl implements FileSystemService {
             throw new RuntimeException("Недопустимое имя директории");
         }
 
-        File newFile = new File(arg);
-        if (!newFile.isAbsolute()) {
-            newFile = new File(current_directory, arg);
+        File newFile;
+        try {
+            newFile = new File(arg).getCanonicalFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
         if (!newFile.mkdirs()) {
@@ -137,9 +143,11 @@ public class FileSystemServiceImpl implements FileSystemService {
             throw new RuntimeException("Недопустимое имя директории");
         }
 
-        File newFile = new File(arg);
-        if (!newFile.isAbsolute()) {
-            newFile = new File(current_directory, arg);
+        File newFile;
+        try {
+            newFile = new File(arg).getCanonicalFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
         if (!newFile.mkdir()) {
@@ -154,15 +162,13 @@ public class FileSystemServiceImpl implements FileSystemService {
             throw new RuntimeException("Не указано имя файла или папки");
         }
 
-        File fromFile = new File(from);
-        File toFile = new File(to);
-
-        if (!fromFile.isAbsolute()) {
-            fromFile = new File(current_directory, String.valueOf(fromFile));
-        }
-
-        if (!toFile.isAbsolute()) {
-            toFile = new File(current_directory, String.valueOf(toFile));
+        File fromFile;
+        File toFile;
+        try {
+            fromFile = new File(from).getCanonicalFile();
+            toFile = new File(to).getCanonicalFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
 
         doCopy(fromFile, toFile);
@@ -174,15 +180,13 @@ public class FileSystemServiceImpl implements FileSystemService {
             throw new RuntimeException("Не указано имя файла или папки");
         }
 
-        File fromFile = new File(from);
-        File toFile = new File(to);
-
-        if (!fromFile.isAbsolute()) {
-            fromFile = new File(current_directory, from);
-        }
-
-        if (!toFile.isAbsolute()) {
-            toFile = new File(current_directory, to);
+        File fromFile;
+        File toFile;
+        try {
+            fromFile = new File(from).getCanonicalFile();
+            toFile = new File(to).getCanonicalFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
         doMove(fromFile, toFile);
     }
@@ -193,10 +197,13 @@ public class FileSystemServiceImpl implements FileSystemService {
             throw new RuntimeException("Не указано имя файла или папки");
         }
 
-        File newFile = new File(arg);
-        if (!newFile.isAbsolute()) {
-            newFile = new File(current_directory, arg);
+        File newFile;
+        try {
+            newFile = new File(arg).getCanonicalFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
+
         doDel(newFile);
     }
 
