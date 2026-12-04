@@ -5,7 +5,13 @@ import app.filesystem.FileSystemService;
 import java.util.Arrays;
 import java.util.List;
 
-public record CommandExecutor(FileSystemService fileSystem) {
+public class CommandExecutor {
+
+    private final FileSystemService fileSystem;
+
+    public CommandExecutor(FileSystemService fileSystem) {
+        this.fileSystem = fileSystem;
+    }
 
     public void execute(String resultingString) {
         String[] tokens = resultingString.trim().split("\\s+");
@@ -14,8 +20,8 @@ public record CommandExecutor(FileSystemService fileSystem) {
         try {
             switch (command) {
                 case "ls":
-                    List<String> files = null;
-                        files = fileSystem.listFiles();
+                    List<String> files;
+                    files = fileSystem.listFiles();
                     if (files.isEmpty()) {
                         System.out.println("Папка пуста");
                     } else {
@@ -50,13 +56,13 @@ public record CommandExecutor(FileSystemService fileSystem) {
                     break;
                 case "mkdir":
                     if (sort(argumentArr, 1, "mkdir 'dir'")) {
-                        fileSystem.createD(argumentArr[0]);
+                        fileSystem.createDir(argumentArr[0]);
                         System.out.println("Директория успешно создана");
                     }
                     break;
                 case "mkdirs":
                     if (sort(argumentArr, 1, "mkdirs 'dir/dir2...'")) {
-                        fileSystem.createDs(argumentArr[0]);
+                        fileSystem.createDirs(argumentArr[0]);
                         System.out.println("Директория успешно создана");
                     }
                     break;
@@ -101,19 +107,20 @@ public record CommandExecutor(FileSystemService fileSystem) {
     }
 
     private void printHelp() {
-        System.out.println("Доступные команды:\n" +
-                "  ls                     — показать содержимое текущей папки\n" +
-                "  pwd                    — вывести путь текущей папки\n" +
-                "  cd <папка>             — перейти в папку (cd .. — на уровень выше)\n" +
-                "  cat <файл.txt>         — прочитать текстовый файл\n" +
-                "  touch <файл>           — создать новый файл\n" +
-                "  mkdir <папка>          — создать папку\n" +
-                "  mkdirs <путь>          — создать папку со всеми вложенными\n" +
-                "  cp <откуда> <куда>     — скопировать файл (до 100 МБ)\n" +
-                "  mv <откуда> <куда>     — переместить/переименовать файл (до 100 МБ)\n" +
-                "  rm <файл>              — удалить файл или папку\n" +
-                "  exit                   — выйти из программы\n" +
-                "  help                   — показать эту справку");
+        System.out.println("""
+                Доступные команды:
+                  ls                     — показать содержимое текущей папки
+                  pwd                    — вывести путь текущей папки
+                  cd <папка>             — перейти в папку (cd .. — на уровень выше)
+                  cat <файл.txt>         — прочитать текстовый файл
+                  touch <файл>           — создать новый файл
+                  mkdir <папка>          — создать папку
+                  mkdirs <путь>          — создать папку со всеми вложенными
+                  cp <откуда> <куда>     — скопировать файл (до 100 МБ)
+                  mv <откуда> <куда>     — переместить/переименовать файл (до 100 МБ)
+                  rm <файл>              — удалить файл или папку
+                  exit                   — выйти из программы
+                  help                   — показать эту справку""");
     }
 
 }

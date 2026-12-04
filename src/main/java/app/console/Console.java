@@ -8,9 +8,11 @@ import java.util.Scanner;
 public class Console {
     private final Scanner scan = new Scanner(System.in);
     private final FileSystemServiceImpl fileSystemService = new FileSystemServiceImpl();
-    private final CommandExecutor executor = new CommandExecutor(fileSystemService);
+    private final CommandExecutor executor;
 
-    public Console() {
+    public Console(CommandExecutor executor) {
+        this.executor = executor;
+
         if (!fileSystemService.getCurrent_directory().exists()) {
             fileSystemService.getCurrent_directory().mkdirs();
         }

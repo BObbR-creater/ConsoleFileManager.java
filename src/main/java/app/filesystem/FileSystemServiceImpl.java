@@ -113,7 +113,7 @@ public class FileSystemServiceImpl implements FileSystemService {
     }
 
     @Override
-    public void createDs(String arg) {
+    public void createDirs(String arg) {
         if (arg == null || arg.trim().isEmpty()) {
             throw new RuntimeException("Недопустимое имя директории");
         }
@@ -132,7 +132,7 @@ public class FileSystemServiceImpl implements FileSystemService {
 
 
     @Override
-    public void createD(String arg) {
+    public void createDir(String arg) {
         if (arg == null || arg.trim().isEmpty()) {
             throw new RuntimeException("Недопустимое имя директории");
         }
@@ -274,8 +274,6 @@ public class FileSystemServiceImpl implements FileSystemService {
                 out.write(buffer, 0, bytesRead);
             }
 
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

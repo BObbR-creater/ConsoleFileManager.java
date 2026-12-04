@@ -15,9 +15,9 @@ public interface FileSystemService {
 
     void create(String arg);
 
-    void createD(String arg);
+    void createDir(String arg);
 
-    void createDs(String arg);
+    void createDirs(String arg);
 
     void copy(String firstArg, String secondArg);
 
