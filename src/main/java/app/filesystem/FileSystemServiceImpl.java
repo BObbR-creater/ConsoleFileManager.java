@@ -65,7 +65,7 @@ public class FileSystemServiceImpl implements FileSystemService {
     public String read(String arg) {
         File file;
         try {
-            file = new File(arg).getCanonicalFile();
+            file = new File(current_directory, arg).getCanonicalFile();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -92,14 +92,14 @@ public class FileSystemServiceImpl implements FileSystemService {
     }
 
     @Override
-    public void create(String arg) {
+    public void createFile(String arg) {
         if (arg == null || arg.trim().isEmpty()) {
-            throw new RuntimeException("Недопустимое имя директории");
+            throw new RuntimeException("Недопустимое имя файла");
         }
 
         File newFile;
         try {
-            newFile = new File(arg).getCanonicalFile();
+            newFile = new File(current_directory, arg).getCanonicalFile();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -124,7 +124,7 @@ public class FileSystemServiceImpl implements FileSystemService {
 
         File newFile;
         try {
-            newFile = new File(arg).getCanonicalFile();
+            newFile = new File(current_directory, arg).getCanonicalFile();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -145,7 +145,7 @@ public class FileSystemServiceImpl implements FileSystemService {
 
         File newFile;
         try {
-            newFile = new File(arg).getCanonicalFile();
+            newFile = new File(current_directory, arg).getCanonicalFile();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -165,8 +165,8 @@ public class FileSystemServiceImpl implements FileSystemService {
         File fromFile;
         File toFile;
         try {
-            fromFile = new File(from).getCanonicalFile();
-            toFile = new File(to).getCanonicalFile();
+            fromFile = new File(current_directory, from).getCanonicalFile();
+            toFile = new File(current_directory, to).getCanonicalFile();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -183,8 +183,8 @@ public class FileSystemServiceImpl implements FileSystemService {
         File fromFile;
         File toFile;
         try {
-            fromFile = new File(from).getCanonicalFile();
-            toFile = new File(to).getCanonicalFile();
+            fromFile = new File(current_directory, from).getCanonicalFile();
+            toFile = new File(current_directory, to).getCanonicalFile();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -199,7 +199,7 @@ public class FileSystemServiceImpl implements FileSystemService {
 
         File newFile;
         try {
-            newFile = new File(arg).getCanonicalFile();
+            newFile = new File(current_directory, arg).getCanonicalFile();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

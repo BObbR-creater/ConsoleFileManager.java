@@ -47,9 +47,9 @@ public class CommandExecutor {
                 case "touch":
                     if (sort(argumentArr, 1, "touch 'file'")) {
                         if (argumentArr.length >= 2) {
-                            fileSystem.create(argumentArr[argumentArr.length - 1]);
+                            fileSystem.createFile(argumentArr[argumentArr.length - 1]);
                         } else {
-                            fileSystem.create(argumentArr[0]);
+                            fileSystem.createFile(argumentArr[0]);
                         }
                         System.out.println("Файл успешно создан");
                     }

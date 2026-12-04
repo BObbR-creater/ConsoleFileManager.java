@@ -13,7 +13,7 @@ public interface FileSystemService {
 
     String read(String arg);
 
-    void create(String arg);
+    void createFile(String arg);
 
     void createDir(String arg);
 

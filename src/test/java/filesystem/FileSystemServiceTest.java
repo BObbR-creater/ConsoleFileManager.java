@@ -2,42 +2,56 @@ package filesystem;
 
 import app.filesystem.FileSystemServiceImpl;
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
+import java.io.IOException;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class FileSystemServiceTest {
 
-    private static final FileSystemServiceImpl service = new FileSystemServiceImpl();
+    private static FileSystemServiceImpl service;
     private static File file;
+    private static File newTestDir;
 
-    @BeforeAll
-    public static void setUp() {
-        File newTestDir = new File("noHome/testUser");
+    @BeforeEach
+    public void setUp() throws IOException {
+        service = new FileSystemServiceImpl();
+        newTestDir = new File("noHome/testUser");
         newTestDir.mkdirs();
         service.setCurrent_directory(newTestDir);
-        file = new File("noHome/testUser/testFile.txt");
+
+        file = new File(newTestDir, "testFile.txt");
+        file.createNewFile();
+
     }
 
     @Test
     public void currentFolder_test() {
-        assertEquals(new File("noHome/testUser"),service.getCurrent_directory());
+        assertEquals(new File("noHome/testUser"), service.getCurrent_directory());
     }
 
     @Test
-    public void changeDir_test(){
-        assertEquals(service.getCurrent_directory().getParent(), service.changeDir(".."));
+    public void listFiles_test() {
+        assertEquals(List.of("testFile.txt"), service.listFiles());
+    }
+
+    @Test
+    public void createDir_test_throwsExcep() {
+        assertThrows(RuntimeException.class, () -> service.createDir(" "));
     }
 
     @AfterAll
     public static void cleanUp() {
         file.delete();
-        File f = new File(service.getCurrent_directory().getParent());
-        service.delete(String.valueOf(service.getCurrent_directory()));
-        service.delete(String.valueOf(f));
+        newTestDir.delete();
+        newTestDir.getParentFile().delete();
+
+
     }
 
 }
