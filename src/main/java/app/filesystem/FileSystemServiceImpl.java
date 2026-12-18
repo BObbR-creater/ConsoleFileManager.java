@@ -6,6 +6,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class FileSystemServiceImpl implements FileSystemService {
+
+    public FileSystemServiceImpl() {
+        if (!current_directory.exists()) {
+            current_directory.mkdirs();
+        }
+    }
+
     private File current_directory = new File("home/user");
 
     public File getCurrent_directory() {
